@@ -22,7 +22,7 @@ def init_db():
             CREATE TABLE IF NOT EXISTS rooms(
                 id INTEGER PRIMARY KEY AUTOINCREMENT,
                 name TEXT NOT NULL UNIQUE,
-                floor TEXT
+                qm INTEGER
             );
         """)
 
@@ -44,6 +44,15 @@ def add_room(name: str, floor: str):
         cursor.execute(
             "INSERT OR IGNORE INTO rooms (name, floor) VALUES (?, ?)",
             (name, floor)
+        )
+
+def delete_room(room_id: int):
+    """Deletes a room from the DB by its ID."""
+    with get_connection() as conn:
+        cursor = conn.cursor()
+        cursor.execute(
+            "DELETE FROM rooms WHERE id = ?",
+            (room_id,)
         )
 
 def get_all_rooms():
