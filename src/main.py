@@ -1,39 +1,147 @@
-from database import init_db, add_room, get_all_rooms, delete_room, add_item, delete_item, get_all_items
+import sqlite3
+
+from database import (
+    init_db,
+    add_room,
+    get_all_rooms,
+    delete_room,
+    add_item,
+    delete_item,
+    get_all_items,
+)
+
+
+def print_menu():
+    print("\n=== MOVING APP - MENU ===")
+    print("[1] Show all rooms")
+    print("[2] Add new room")
+    print("[3] Delete room")
+    print("[4] Show all items")
+    print("[5] Add new item")
+    print("[6] Delete item")
+    print("[0] Exit")
+
 
 def main():
-    print("--- start moving-app ---")
-
     init_db()
-    print("Database loaded successfully")
 
-    #edit rooms
-    
-    add_room("Flur", None)
-    add_room("WC", None)
-    add_room("Wohnzimmer", None)
-    add_room("Schlafzimmer", None)
-    add_room("Küche", None)
-    add_room("Badezimmer", None)
-    add_room("Arbeitszimmer", None)
+    while True:
+        print_menu()
+        operation = input("\nWhat do you want to do? [0-6]: ").strip()
 
-    #edit items 
+        if operation == "1":
+            rooms = get_all_rooms()
+            if not rooms:
+                print("\nNo rooms found.")
+            else:
+                print("\nCurrent rooms in the apartment:")
+                for room in rooms:
+                    qm_display = f"{room[2]} qm" if room[2] is not None else "N/A"
+                    print(f"ID: {room[0]} | room: {room[1]} | size: {qm_display}")
 
-    add_item("Kleiderstange", "Möbel", None, 1, 1)
+        elif operation == "2":
+            name = input("Room name: ").strip()
+            if name == "":
+                print("Room name cannot be empty.")
+                continue
 
+            qm_input = input("Size in qm (leave empty to skip): ").strip()
+            if qm_input == "":
+                qm = None
+            else:
+                try:
+                    qm = int(qm_input)
+                except ValueError:
+                    print("Invalid number. Room was not saved.")
+                    continue
 
+            add_room(name, qm)
+            print(f"Room '{name}' was saved!")
 
+        elif operation == "3":
+            try:
+                room_id = int(input("Enter Room ID to delete: "))
+                was_deleted = delete_room(room_id)
+                if was_deleted:
+                    print(f"Room ID {room_id} deleted.")
+                else:
+                    print(f"No room with ID {room_id} found.")
+            except ValueError:
+                print("Please enter a valid number for the ID.")
+            except sqlite3.IntegrityError:
+                print(
+                    f"Blocked: Cannot delete Room ID {room_id} because items are still assigned to it!"
+                )
 
-    raume = get_all_rooms()
-    print("\ncurrent rooms in the new appartment:")
-    for raum in raume:
-        print(f"ID: {raum[0]} | Raum: {raum[1]} | Größe: {raum[2]}")
+        elif operation == "4":
+            items = get_all_items()
+            if not items:
+                print("\nNo items found.")
+            else:
+                print("\nCurrent item list:")
+                for item in items:
+                    status = "Bought" if item[4] == 1 else "Open"
+                    price_display = f"{item[3]:.2f} €" if item[3] is not None else "0.00 €"
+                    print(
+                        f"ID: {item[0]} | name: {item[1]} | type: {item[2]} | "
+                        f"price: {price_display} | status: {status} | room: {item[5]}"
+                    )
 
-    gegenstaende = get_all_items()
-    print("\ncurrent item-list:")
-    for gegenstand in gegenstaende:
-        print(f"ID: {gegenstand[0]} | Name: {gegenstand[1]} | Typ: {gegenstand[2]} | Preis: {gegenstand[3]} | Wurde_gekauft: {gegenstand[4]} | Raum: {gegenstand[5]}")
+        elif operation == "5":
+            rooms = get_all_rooms()
+            if not rooms:
+                print("\nNo rooms available! Please add a room first (Option 2).")
+                continue
 
+            print("\nAvailable rooms:")
+            for room in rooms:
+                print(f"  ID {room[0]}: {room[1]}")
 
+            try:
+                room_id = int(input("Enter Room ID for this item: "))
+            except ValueError:
+                print("Invalid Room ID. Item was not saved.")
+                continue
+
+            name = input("Item name: ").strip()
+            if name == "":
+                print("Item name cannot be empty.")
+                continue
+
+            item_type = input("Category/Type (e.g. Furniture, Decor, leave empty to skip): ").strip()
+            if item_type == "":
+                item_type = None
+
+            price_input = input("Estimated price in € (leave empty to skip): ").strip()
+            if price_input == "":
+                price = None
+            else:
+                try:
+                    price = float(price_input)
+                except ValueError:
+                    print("Invalid price. Item was not saved.")
+                    continue
+
+            try:
+                add_item(name, item_type, price, 0, room_id)
+                print(f"Item '{name}' was added!")
+            except sqlite3.IntegrityError:
+                print(f"Error: Room ID {room_id} does not exist! Item was not saved.")
+
+        elif operation == "6":
+            try:
+                item_id = int(input("Enter Item ID to delete: "))
+                delete_item(item_id)
+                print(f"Item {item_id} deleted.")
+            except ValueError:
+                print("Please enter a valid number for the ID.")
+
+        elif operation == "0":
+            print("Goodbye! Good luck with your move.")
+            break
+
+        else:
+            print("Invalid choice. Please enter a number between 0 and 6.")
 
 
 if __name__ == "__main__":
