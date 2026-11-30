@@ -8,6 +8,8 @@ from database import (
     add_item,
     delete_item,
     get_all_items,
+    show_shopping_list,
+    update_is_bought
 )
 
 
@@ -19,6 +21,8 @@ def print_menu():
     print("[4] Show all items")
     print("[5] Add new item")
     print("[6] Delete item")
+    print("[7] Change item to bought")
+    print("[8] Show Shopping List")
     print("[0] Exit")
 
 
@@ -27,7 +31,7 @@ def main():
 
     while True:
         print_menu()
-        operation = input("\nWhat do you want to do? [0-6]: ").strip()
+        operation = input("\nWhat do you want to do? [0-7]: ").strip()
 
         if operation == "1":
             rooms = get_all_rooms()
@@ -122,8 +126,14 @@ def main():
                     print("Invalid price. Item was not saved.")
                     continue
 
+            bought_input = input("Already bought? (0 = No, 1 = Yes): ").strip()
+            if bought_input not in ("0", "1"):
+                print("Invalid input. Please enter 0 or 1. Item was not saved.")
+                continue
+            is_bought = int(bought_input)
+
             try:
-                add_item(name, item_type, price, 0, room_id)
+                add_item(name, item_type, price, is_bought, room_id)
                 print(f"Item '{name}' was added!")
             except sqlite3.IntegrityError:
                 print(f"Error: Room ID {room_id} does not exist! Item was not saved.")
@@ -136,12 +146,35 @@ def main():
             except ValueError:
                 print("Please enter a valid number for the ID.")
 
+        elif operation == "7":
+            try:
+                item_id = int(input("Enter item ID from bought item: "))
+                update_is_bought(item_id)
+                print(f"Item {item_id} is now checked as bought and no longer on the Shopping List!")
+            except ValueError:
+                print("Please enter a valid number for the ID.")
+
+
+        elif operation == "8":
+            shopping_list = show_shopping_list()
+            if not shopping_list:
+                print("\nShopping list is empty!")
+            else:
+                print("\nCurrent shopping list:")
+                for item in shopping_list:
+                    status = "Bought" if item[4] == 1 else "Open"
+                    price_display = f"{item[3]:.2f} €" if item[3] is not None else "0.00 €"
+                    print(
+                        f"ID: {item[0]} | name: {item[1]} | type: {item[2]} | "
+                        f"price: {price_display} | status: {status} | room: {item[5]}"
+                    )
+
         elif operation == "0":
             print("Goodbye! Good luck with your move.")
             break
 
         else:
-            print("Invalid choice. Please enter a number between 0 and 6.")
+            print("Invalid choice. Please enter a number between 0 and 8.")
 
 
 if __name__ == "__main__":

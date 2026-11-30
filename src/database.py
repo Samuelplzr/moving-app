@@ -4,8 +4,6 @@ from pathlib import Path
 DB_Path = Path("data/move.db")
 
 def get_connection():
-    """Creates Connection to SQLite-DB"""
-
     DB_Path.parent.mkdir(parents=True, exist_ok=True)
     conn = sqlite3.connect(DB_Path)
     conn.execute("PRAGMA foreign_keys = ON")
@@ -13,8 +11,6 @@ def get_connection():
     return conn 
 
 def init_db():
-    """Creates the table, if not already created"""
-
     with get_connection() as conn:
         cursor = conn.cursor()
 
@@ -39,7 +35,6 @@ def init_db():
         """)
 
 def add_room(name: str, floor: str):
-    """adds a new room to the DB"""
     with get_connection() as conn:
         cursor = conn.cursor()
         cursor.execute(
@@ -48,7 +43,6 @@ def add_room(name: str, floor: str):
         )
 
 def delete_room(room_id: int):
-    """Deletes a room from the DB by its id."""
     with get_connection() as conn:
         cursor = conn.cursor()
         cursor.execute(
@@ -57,7 +51,6 @@ def delete_room(room_id: int):
         )
 
 def get_all_rooms():
-    """reads every safed room in DB"""
     with get_connection() as conn:
         cursor = conn.cursor()
         cursor.execute("SELECT id, name, qm FROM rooms")
@@ -66,7 +59,6 @@ def get_all_rooms():
     
 
 def add_item(name: str, type: str, price: float, is_bought: int, room_id: int):
-    """adds a new item to the DB"""
     with get_connection() as conn:
         cursor = conn.cursor()
         cursor.execute(
@@ -75,7 +67,6 @@ def add_item(name: str, type: str, price: float, is_bought: int, room_id: int):
         )
 
 def delete_item(item_id : int):
-    """Deletes a item from the DB by its id."""
     with get_connection() as conn:
         cursor = conn.cursor()
         cursor.execute(
@@ -83,11 +74,29 @@ def delete_item(item_id : int):
             (item_id,)
         )
 
+def update_is_bought(item_id: int):
+    with get_connection() as conn:
+        cursor = conn.cursor()
+        cursor.execute(
+            """UPDATE items
+            SET is_bought = 1
+            WHERE id = ?""",
+            (item_id,)
+        )
+
 def get_all_items():
-    """reads every item in DB"""
     with get_connection() as conn:
         cursor = conn.cursor()
         cursor.execute("""SELECT items.id, items.name, items.type, items.price, items.is_bought, rooms.name 
         FROM items
         INNER JOIN rooms ON items.room_id = rooms.id""")
+        return cursor.fetchall()
+
+def show_shopping_list():
+    with get_connection() as conn:
+        cursor = conn.cursor()
+        cursor.execute("""SELECT items.id, items.name, items.type, items.price, items.is_bought, rooms.name 
+        FROM items
+        INNER JOIN rooms ON items.room_id = rooms.id
+        WHERE is_bought = 0""")
         return cursor.fetchall()
