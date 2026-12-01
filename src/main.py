@@ -9,7 +9,11 @@ from database import (
     delete_item,
     get_all_items,
     show_shopping_list,
-    update_is_bought
+    update_is_bought,
+    get_all_todos,
+    add_todo,
+    delete_todo,
+    update_is_done,
 )
 
 
@@ -23,6 +27,10 @@ def print_menu():
     print("[6] Delete item")
     print("[7] Change item to bought")
     print("[8] Show Shopping List")
+    print("[9] Show all todos")
+    print("[10] Add new todo")
+    print("[11] Delete todo")
+    print("[12] Change todo to done")
     print("[0] Exit")
 
 
@@ -31,7 +39,7 @@ def main():
 
     while True:
         print_menu()
-        operation = input("\nWhat do you want to do? [0-7]: ").strip()
+        operation = input("\nWhat do you want to do? [0-12]: ").strip()
 
         if operation == "1":
             rooms = get_all_rooms()
@@ -74,7 +82,7 @@ def main():
                 print("Please enter a valid number for the ID.")
             except sqlite3.IntegrityError:
                 print(
-                    f"Blocked: Cannot delete Room ID {room_id} because items are still assigned to it!"
+                    f"Blocked: Cannot delete Room ID {room_id} because items or todos are still assigned to it!"
                 )
 
         elif operation == "4":
@@ -154,7 +162,6 @@ def main():
             except ValueError:
                 print("Please enter a valid number for the ID.")
 
-
         elif operation == "8":
             shopping_list = show_shopping_list()
             if not shopping_list:
@@ -169,12 +176,75 @@ def main():
                         f"price: {price_display} | status: {status} | room: {item[5]}"
                     )
 
+        elif operation == "9":
+            todos = get_all_todos()
+            if not todos:
+                print("\nNo todos found.")
+            else:
+                print("\nCurrent todo list:")
+                for todo in todos:
+                    status = "Done" if todo[2] == 1 else "Open"
+                    room_display = todo[3] if todo[3] is not None else "General"
+                    print(
+                        f"ID: {todo[0]} | task: {todo[1]} | status: {status} | room: {room_display}"
+                    )
+
+        elif operation == "10":
+            task = input("Todo task: ").strip()
+            if task == "":
+                print("Todo task cannot be empty.")
+                continue
+
+            rooms = get_all_rooms()
+            if rooms:
+                print("\nAvailable rooms:")
+                for room in rooms:
+                    print(f"  ID {room[0]}: {room[1]}")
+
+            room_input = input("Enter Room ID for this todo (leave empty for General): ").strip()
+            if room_input == "":
+                room_id = None
+            else:
+                try:
+                    room_id = int(room_input)
+                except ValueError:
+                    print("Invalid Room ID. Todo was not saved.")
+                    continue
+
+            done_input = input("Already done? (0 = No, 1 = Yes): ").strip()
+            if done_input not in ("0", "1"):
+                print("Invalid input. Please enter 0 or 1. Todo was not saved.")
+                continue
+            is_done = int(done_input)
+
+            try:
+                add_todo(task, is_done, room_id)
+                print(f"Todo '{task}' was added!")
+            except sqlite3.IntegrityError:
+                print(f"Error: Room ID {room_id} does not exist! Todo was not saved.")
+
+        elif operation == "11":
+            try:
+                todo_id = int(input("Enter Todo ID to delete: "))
+                delete_todo(todo_id)
+                print(f"Todo {todo_id} deleted.")
+            except ValueError:
+                print("Please enter a valid number for the ID.")
+
+        elif operation == "12":
+            try:
+                todo_id = int(input("Enter Todo ID to mark as done: "))
+                update_is_done(todo_id)
+                print(f"Todo {todo_id} is now marked as done!")
+            except ValueError:
+                print("Please enter a valid number for the ID.")
+
         elif operation == "0":
             print("Goodbye! Good luck with your move.")
             break
 
         else:
-            print("Invalid choice. Please enter a number between 0 and 8.")
+            print("Invalid choice. Please enter a number between 0 and 12.")
 
 
 if __name__ == "__main__":

@@ -34,6 +34,16 @@ def init_db():
             );
         """)
 
+        cursor.execute("""
+            CREATE TABLE IF NOT EXISTS todos(
+            id INTEGER PRIMARY KEY AUTOINCREMENT, 
+            task TEXT NOT NULL,
+            is_done INTEGER DEFAULT 0,
+            room_id INTEGER,
+            FOREIGN KEY (room_id) REFERENCES rooms (id)
+            )
+        """)
+
 def add_room(name: str, floor: str):
     with get_connection() as conn:
         cursor = conn.cursor()
@@ -58,7 +68,7 @@ def get_all_rooms():
 
     
 
-def add_item(name: str, type: str, price: float, is_bought: int, room_id: int):
+def add_item(name: str, type: str, price: float, is_bought: int = 0, room_id: int = None):
     with get_connection() as conn:
         cursor = conn.cursor()
         cursor.execute(
@@ -100,3 +110,38 @@ def show_shopping_list():
         INNER JOIN rooms ON items.room_id = rooms.id
         WHERE is_bought = 0""")
         return cursor.fetchall()
+
+def add_todo(task: str, is_done: int = 0, room_id: int = None):
+    with get_connection() as conn:
+        cursor = conn.cursor()
+        cursor.execute("INSERT INTO todos (task, is_done, room_id) VALUES (?, ?, ?)",
+                    (task, is_done, room_id)
+                    )
+
+def delete_todo(todo_id):
+    with get_connection() as conn:
+        cursor = conn.cursor()
+        cursor.execute(
+            "DELETE FROM todos WHERE id = ?",
+            (todo_id,)
+        )
+
+def update_is_done(todo_id: int):
+    with get_connection() as conn:
+        cursor = conn.cursor()
+        cursor.execute(
+            """UPDATE todos
+            SET is_done = 1
+            WHERE id = ?""",
+            (todo_id,)
+        )
+
+def get_all_todos():
+    with get_connection() as conn:
+        cursor = conn.cursor()
+        cursor.execute("""SELECT todos.id, todos.task, todos.is_done, rooms.name
+    FROM todos
+    LEFT JOIN rooms ON todos.room_id = rooms.id
+    """)
+    return cursor.fetchall()
+    
