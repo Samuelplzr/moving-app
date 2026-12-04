@@ -115,7 +115,7 @@ def get_all_items():
         cursor = conn.cursor()
         items = cursor.execute("""SELECT items.id, items.name, items.type, items.price, items.is_bought, rooms.name 
         FROM items
-        INNER JOIN rooms ON items.room_id = rooms.id""")
+        LEFT JOIN rooms ON items.room_id = rooms.id""")
         rv = []
         for (id, name, type, price, is_bought, room_name) in items:
             rv.append({
@@ -136,7 +136,6 @@ def show_shopping_list():
         FROM items
         INNER JOIN rooms ON items.room_id = rooms.id
         WHERE is_bought = 0""")
-        rv = []
         rv = []
         for (id, name, type, price, is_bought, room_name) in shopping_list:
             rv.append({
@@ -183,7 +182,7 @@ def get_all_todos():
     with get_connection() as conn:
         cursor = conn.cursor()
         todos = cursor.execute("""SELECT todos.id, todos.task, todos.is_done, rooms.name
-        FROM tsodos
+        FROM todos
         LEFT JOIN rooms ON todos.room_id = rooms.id""")
         rv = []
         for (id, task, is_done, room_name) in todos:
