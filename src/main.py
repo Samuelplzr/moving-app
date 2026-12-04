@@ -9,11 +9,11 @@ from database import (
     delete_item,
     get_all_items,
     show_shopping_list,
-    update_is_bought,
+    change_item_bought,
     get_all_todos,
     add_todo,
     delete_todo,
-    update_is_done,
+    change_todo_done,
 )
 
 
@@ -25,12 +25,12 @@ def print_menu():
     print("[4] Show all items")
     print("[5] Add new item")
     print("[6] Delete item")
-    print("[7] Change item to bought")
+    print("[7] Change item bought status")
     print("[8] Show Shopping List")
     print("[9] Show all todos")
     print("[10] Add new todo")
     print("[11] Delete todo")
-    print("[12] Change todo to done")
+    print("[12] Change todo done status")
     print("[0] Exit")
 
 
@@ -149,16 +149,22 @@ def main():
         elif operation == "6":
             try:
                 item_id = int(input("Enter Item ID to delete: "))
-                delete_item(item_id)
-                print(f"Item {item_id} deleted.")
+                was_deleted = delete_item(item_id)
+                if was_deleted:
+                    print(f"Item {item_id} deleted.")
+                else:
+                    print(f"No item with ID {item_id} found.")
             except ValueError:
                 print("Please enter a valid number for the ID.")
 
         elif operation == "7":
             try:
-                item_id = int(input("Enter item ID from bought item: "))
-                update_is_bought(item_id)
-                print(f"Item {item_id} is now checked as bought and no longer on the Shopping List!")
+                item_id = int(input("Enter Item ID to change bought status: "))
+                was_updated = change_item_bought(item_id)
+                if was_updated:
+                    print(f"Item {item_id} status was changed!")
+                else:
+                    print(f"No item with ID {item_id} found.")
             except ValueError:
                 print("Please enter a valid number for the ID.")
 
@@ -226,16 +232,22 @@ def main():
         elif operation == "11":
             try:
                 todo_id = int(input("Enter Todo ID to delete: "))
-                delete_todo(todo_id)
-                print(f"Todo {todo_id} deleted.")
+                was_deleted = delete_todo(todo_id)
+                if was_deleted:
+                    print(f"Todo {todo_id} deleted.")
+                else:
+                    print(f"No todo with ID {todo_id} found.")
             except ValueError:
                 print("Please enter a valid number for the ID.")
 
         elif operation == "12":
             try:
-                todo_id = int(input("Enter Todo ID to mark as done: "))
-                update_is_done(todo_id)
-                print(f"Todo {todo_id} is now marked as done!")
+                todo_id = int(input("Enter Todo ID to change done status: "))
+                was_updated = change_todo_done(todo_id)
+                if was_updated:
+                    print(f"Todo {todo_id} status was changed!")
+                else:
+                    print(f"No todo with ID {todo_id} found.")
             except ValueError:
                 print("Please enter a valid number for the ID.")
 
