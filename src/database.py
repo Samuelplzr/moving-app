@@ -28,7 +28,7 @@ def init_db():
                 id INTEGER PRIMARY KEY AUTOINCREMENT,
                 name TEXT NOT NULL,
                 type TEXT,
-                price REAL,
+                price FLOAT,
                 is_bought INTEGER DEFAULT 0,
                 room_id INTEGER,
                 FOREIGN KEY (room_id) REFERENCES rooms (id)
@@ -129,7 +129,7 @@ def get_all_items():
         return rv
 
 
-def show_shopping_list():
+def get_shopping_list():
     with get_connection() as conn:
         cursor = conn.cursor()
         shopping_list = cursor.execute("""SELECT items.id, items.name, items.type, items.price, items.is_bought, rooms.name 

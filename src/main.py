@@ -8,7 +8,7 @@ from database import (
     add_item,
     delete_item,
     get_all_items,
-    show_shopping_list,
+    get_shopping_list,
     change_item_bought,
     get_all_todos,
     add_todo,
@@ -169,7 +169,7 @@ def main():
                 print("Please enter a valid number for the ID.")
 
         elif operation == "8":
-            shopping_list = show_shopping_list()
+            shopping_list = get_shopping_list()
             if not shopping_list:
                 print("\nShopping list is empty!")
             else:
