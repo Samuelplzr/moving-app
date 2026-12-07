@@ -1,5 +1,6 @@
 from fastapi import FastAPI
 from pydantic import BaseModel
+from enum import Enum
 from src.database import (
     init_db,
     get_all_rooms, add_room, delete_room,
@@ -15,9 +16,15 @@ class RoomCreate(BaseModel):
     name: str
     qm: int | None = None
 
+class ItemType(str,Enum):
+    Möbel = "Möbel"
+    Elektrogerät = "Elektrogerät"
+    Dekoration = "Dekoration"
+    Werkzeug = "Werkzeug"
+
 class ItemCreate(BaseModel):
     name: str
-    type: str | None = None
+    type: ItemType | None = None
     price: float | None = None
     is_bought: int = 0
     room_id: int | None = None
@@ -57,7 +64,8 @@ def read_shoopping_list():
 
 @app.post("/items")
 def create_item(item: ItemCreate):
-    add_item(item.name, item.type, item. price, item.is_bought, item.room_id)
+    item_type_str = item.type.value if item.type else None
+    add_item(item.name, item_type_str, item. price, item.is_bought, item.room_id)
     return {"message": f"Item '{item.name}' wurde gespeichert!"}
 
 @app.delete("/items/{item_id}")

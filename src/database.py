@@ -134,7 +134,7 @@ def get_shopping_list():
         cursor = conn.cursor()
         shopping_list = cursor.execute("""SELECT items.id, items.name, items.type, items.price, items.is_bought, rooms.name 
         FROM items
-        INNER JOIN rooms ON items.room_id = rooms.id
+        LEFT JOIN rooms ON items.room_id = rooms.id
         WHERE is_bought = 0""")
         rv = []
         for (id, name, type, price, is_bought, room_name) in shopping_list:

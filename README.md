@@ -8,7 +8,7 @@ Eine Python-Anwendung zur Organisation eines Umzugs. Mit dem Projekt lassen sich
 -To-do Liste 
 
 #Stack
--SPrache: Python
+-Sprache: Python
 -Datenbank: SQL
 -API: FastAPI
 
