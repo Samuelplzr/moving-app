@@ -26,12 +26,12 @@ class ItemCreate(BaseModel):
     name: str
     type: ItemType | None = None
     price: float | None = None
-    is_bought: int = 0
+    is_bought: bool = 0
     room_id: int | None = None
 
 class TodoCreate(BaseModel):
     task: str
-    is_done: int = 0
+    is_done: bool = 0
     room_id: int | None = None
 
 #ROOM-FUNCTIONS
@@ -58,7 +58,7 @@ def read_items():
     return {"items": items}
 
 @app.get("/items/shopping-list")
-def read_shoopping_list():
+def read_shopping_list():
     shopping_list = get_shopping_list()
     return {"shopping": shopping_list}
 
@@ -68,7 +68,7 @@ def create_item(item: ItemCreate):
         item_type_str = item.type.value
     else:
         item_type_str = None
-    add_item(item.name, item_type_str, item. price, item.is_bought, item.room_id)
+    add_item(item.name, item_type_str, item.price, item.is_bought, item.room_id)
     return {"message": f"Item '{item.name}' wurde gespeichert!"}
 
 @app.delete("/items/{item_id}")

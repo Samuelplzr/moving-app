@@ -28,7 +28,7 @@ def init_db():
                 id INTEGER PRIMARY KEY AUTOINCREMENT,
                 name TEXT NOT NULL,
                 type TEXT,
-                price FLOAT,
+                price REAL,
                 is_bought INTEGER DEFAULT 0,
                 room_id INTEGER,
                 FOREIGN KEY (room_id) REFERENCES rooms (id)

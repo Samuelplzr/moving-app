@@ -1,6 +1,6 @@
 import sqlite3
 
-from database import (
+from src.database import (
     init_db,
     add_room,
     get_all_rooms,
@@ -48,8 +48,8 @@ def main():
             else:
                 print("\nCurrent rooms in the apartment:")
                 for room in rooms:
-                    qm_display = f"{room[2]} qm" if room[2] is not None else "N/A"
-                    print(f"ID: {room[0]} | room: {room[1]} | size: {qm_display}")
+                    qm_display = f"{room['qm']} qm" if room["qm"] is not None else "N/A"
+                    print(f"ID: {room['id']} | room: {room['name']} | size: {qm_display}")
 
         elif operation == "2":
             name = input("Room name: ").strip()
@@ -92,11 +92,11 @@ def main():
             else:
                 print("\nCurrent item list:")
                 for item in items:
-                    status = "Bought" if item[4] == 1 else "Open"
-                    price_display = f"{item[3]:.2f} €" if item[3] is not None else "0.00 €"
+                    status = "Bought" if item["is_bought"] == 1 else "Open"
+                    price_display = f"{item['price']:.2f} €" if item["price"] is not None else "0.00 €"
                     print(
-                        f"ID: {item[0]} | name: {item[1]} | type: {item[2]} | "
-                        f"price: {price_display} | status: {status} | room: {item[5]}"
+                        f"ID: {item['id']} | name: {item['name']} | type: {item['type']} | "
+                        f"price: {price_display} | status: {status} | room: {item['room_name']}"
                     )
 
         elif operation == "5":
@@ -107,7 +107,7 @@ def main():
 
             print("\nAvailable rooms:")
             for room in rooms:
-                print(f"  ID {room[0]}: {room[1]}")
+                print(f"  ID {room['id']}: {room['name']}")
 
             try:
                 room_id = int(input("Enter Room ID for this item: "))
@@ -175,11 +175,11 @@ def main():
             else:
                 print("\nCurrent shopping list:")
                 for item in shopping_list:
-                    status = "Bought" if item[4] == 1 else "Open"
-                    price_display = f"{item[3]:.2f} €" if item[3] is not None else "0.00 €"
+                    status = "Bought" if item["is_bought"] == 1 else "Open"
+                    price_display = f"{item['price']:.2f} €" if item["price"] is not None else "0.00 €"
                     print(
-                        f"ID: {item[0]} | name: {item[1]} | type: {item[2]} | "
-                        f"price: {price_display} | status: {status} | room: {item[5]}"
+                        f"ID: {item['id']} | name: {item['name']} | type: {item['type']} | "
+                        f"price: {price_display} | status: {status} | room: {item['room_name']}"
                     )
 
         elif operation == "9":
@@ -189,10 +189,10 @@ def main():
             else:
                 print("\nCurrent todo list:")
                 for todo in todos:
-                    status = "Done" if todo[2] == 1 else "Open"
-                    room_display = todo[3] if todo[3] is not None else "General"
+                    status = "Done" if todo["is_done"] == 1 else "Open"
+                    room_display = todo["room_name"] if todo["room_name"] is not None else "General"
                     print(
-                        f"ID: {todo[0]} | task: {todo[1]} | status: {status} | room: {room_display}"
+                        f"ID: {todo['id']} | task: {todo['task']} | status: {status} | room: {room_display}"
                     )
 
         elif operation == "10":
@@ -205,7 +205,7 @@ def main():
             if rooms:
                 print("\nAvailable rooms:")
                 for room in rooms:
-                    print(f"  ID {room[0]}: {room[1]}")
+                    print(f"  ID {room['id']}: {room['name']}")
 
             room_input = input("Enter Room ID for this todo (leave empty for General): ").strip()
             if room_input == "":
