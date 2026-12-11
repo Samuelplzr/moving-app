@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Moving App</title>
+    <style>
+        body {
+            font-family: system-ui, -apple-system, sans-serif;
+            background: #f4f6f8;
+            color: #222;
+            margin: 0;
+            padding: 20px;
+        }
+        h1 {
+            text-align: center;
+            margin-bottom: 24px;
+        }
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+            gap: 20px;
+            max-width: 1300px;
+            margin: 0 auto;
+        }
+        .card {
+            background: #fff;
+            border-radius: 10px;
+            padding: 18px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+        }
+        h2 {
+            margin-top: 0;
+            font-size: 1.2rem;
+            border-bottom: 1px solid #eee;
+            padding-bottom: 8px;
+        }
+        form {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            margin-bottom: 16px;
+        }
+        input, select, button {
+            padding: 8px 10px;
+            border: 1px solid #ccc;
+            border-radius: 6px;
+            font-size: 0.95rem;
+        }
+        button {
+            background: #2563eb;
+            color: white;
+            border: none;
+            cursor: pointer;
+            font-weight: 500;
+        }
+        button:hover {
+            background: #1d4ed8;
+        }
+        button.secondary {
+            background: #e5e7eb;
+            color: #111;
+            padding: 4px 8px;
+            font-size: 0.85rem;
+        }
+        button.danger {
+            background: #ef4444;
+            padding: 4px 8px;
+            font-size: 0.85rem;
+        }
+        ul {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+        }
+        li {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 0;
+            border-bottom: 1px solid #f0f0f0;
+        }
+        .done {
+            text-decoration: line-through;
+            color: #888;
+        }
+        .meta {
+            font-size: 0.82rem;
+            color: #666;
+        }
+        .actions {
+            display: flex;
+            gap: 5px;
+            flex-shrink: 0;
+        }
+        .filter-bar {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 10px;
+        }
+        .filter-bar button.active {
+            background: #1e40af;
+        }
+    </style>
+</head>
+<body>
+    <h1>📦 Moving App</h1>
+
+    <div class="grid">
+        <!-- RÄUME -->
+        <div class="card">
+            <h2>🏠 Räume</h2>
+            <form id="room-form">
+                <input type="text" id="room-name" placeholder="Raumname (z.B. Wohnzimmer)" required>
+                <input type="number" id="room-qm" placeholder="Quadratmeter (optional)">
+                <button type="submit">Raum hinzufügen</button>
+            </form>
+            <ul id="rooms-list"></ul>
+        </div>
+
+        <!-- ITEMS & EINKAUFSLISTE -->
+        <div class="card">
+            <h2>🛋️ Gegenstände & Einkaufsliste</h2>
+            <form id="item-form">
+                <input type="text" id="item-name" placeholder="Name (z.B. Sofa)" required>
+                <select id="item-type">
+                    <option value="">Kategorie wählen (optional)</option>
+                    <option value="Möbel">Möbel</option>
+                    <option value="Elektrogerät">Elektrogerät</option>
+                    <option value="Dekoration">Dekoration</option>
+                    <option value="Werkzeug">Werkzeug</option>
+                </select>
+                <input type="number" step="0.01" id="item-price" placeholder="Preis in € (optional)">
+                <select id="item-room">
+                    <option value="">Raum wählen (optional)</option>
+                </select>
+                <label style="font-size: 0.9rem;">
+                    <input type="checkbox" id="item-bought"> Bereits gekauft
+                </label>
+                <button type="submit">Gegenstand hinzufügen</button>
+            </form>
+
+            <div class="filter-bar">
+                <button type="button" id="btn-all-items" class="active" onclick="setItemView('all')">Alle Items</button>
+                <button type="button" id="btn-shopping" onclick="setItemView('shopping')">Nur Einkaufsliste</button>
+            </div>
+            <ul id="items-list"></ul>
+        </div>
+
+        <!-- TODOS -->
+        <div class="card">
+            <h2>✅ Aufgaben (To-dos)</h2>
+            <form id="todo-form">
+                <input type="text" id="todo-task" placeholder="Aufgabe (z.B. Internet ummelden)" required>
+                <select id="todo-room">
+                    <option value="">Raum wählen (optional / Allgemein)</option>
+                </select>
+                <button type="submit">Aufgabe hinzufügen</button>
+            </form>
+            <ul id="todos-list"></ul>
+        </div>
+    </div>
+
+    <script>
+        const API_URL = "http://127.0.0.1:8000";
+        let currentItemView = "all";
+
+        // --- RÄUME ---
+        async function loadRooms() {
+            const res = await fetch(`${API_URL}/rooms`);
+            const data = await res.json();
+            const list = document.getElementById("rooms-list");
+            const itemRoomSelect = document.getElementById("item-room");
+            const todoRoomSelect = document.getElementById("todo-room");
+
+            list.innerHTML = "";
+            itemRoomSelect.innerHTML = '<option value="">Raum wählen (optional)</option>';
+            todoRoomSelect.innerHTML = '<option value="">Raum wählen (optional / Allgemein)</option>';
+
+            data.rooms.forEach(room => {
+                const li = document.createElement("li");
+                li.innerHTML = `
+                    <div>
+                        <strong>${room.name}</strong>
+                        <div class="meta">${room.qm ? room.qm + " qm" : "Keine qm-Angabe"}</div>
+                    </div>
+                    <button class="danger" onclick="deleteRoom(${room.id})">Löschen</button>
+                `;
+                list.appendChild(li);
+
+                // Dropdowns für Items & Todos befüllen
+                itemRoomSelect.innerHTML += `<option value="${room.id}">${room.name}</option>`;
+                todoRoomSelect.innerHTML += `<option value="${room.id}">${room.name}</option>`;
+            });
+        }
+
+        document.getElementById("room-form").addEventListener("submit", async (e) => {
+            e.preventDefault();
+            const name = document.getElementById("room-name").value;
+            const qmVal = document.getElementById("room-qm").value;
+            await fetch(`${API_URL}/rooms`, {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ name, qm: qmVal ? parseInt(qmVal) : null })
+            });
+            e.target.reset();
+            loadRooms();
+        });
+
+        async function deleteRoom(id) {
+            await fetch(`${API_URL}/rooms/${id}`, { method: "DELETE" });
+            loadRooms();
+            loadItems();
+            loadTodos();
+        }
+
+        // --- ITEMS & EINKAUFSLISTE ---
+        function setItemView(view) {
+            currentItemView = view;
+            document.getElementById("btn-all-items").classList.toggle("active", view === "all");
+            document.getElementById("btn-shopping").classList.toggle("active", view === "shopping");
+            loadItems();
+        }
+
+        async function loadItems() {
+            const endpoint = currentItemView === "shopping" ? "/items/shopping-list" : "/items";
+            const res = await fetch(`${API_URL}${endpoint}`);
+            const data = await res.json();
+            const items = currentItemView === "shopping" ? data.shopping : data.items;
+            const list = document.getElementById("items-list");
+            list.innerHTML = "";
+
+            items.forEach(item => {
+                const li = document.createElement("li");
+                const priceText = item.price !== null ? `${Number(item.price).toFixed(2)} €` : "0.00 €";
+                li.innerHTML = `
+                    <div>
+                        <span class="${item.is_bought ? 'done' : ''}"><strong>${item.name}</strong></span>
+                        <div class="meta">
+                            ${item.type || "Ohne Kategorie"} · ${priceText} · ${item.room_name || "Kein Raum"}
+                        </div>
+                    </div>
+                    <div class="actions">
+                        <button class="secondary" onclick="toggleItem(${item.id})">
+                            ${item.is_bought ? "↩ Offen" : "✓ Gekauft"}
+                        </button>
+                        <button class="danger" onclick="deleteItem(${item.id})">✕</button>
+                    </div>
+                `;
+                list.appendChild(li);
+            });
+        }
+
+        document.getElementById("item-form").addEventListener("submit", async (e) => {
+            e.preventDefault();
+            const name = document.getElementById("item-name").value;
+            const type = document.getElementById("item-type").value || null;
+            const priceVal = document.getElementById("item-price").value;
+            const roomVal = document.getElementById("item-room").value;
+            const is_bought = document.getElementById("item-bought").checked ? 1 : 0;
+
+            await fetch(`${API_URL}/items`, {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({
+                    name,
+                    type,
+                    price: priceVal ? parseFloat(priceVal) : null,
+                    is_bought,
+                    room_id: roomVal ? parseInt(roomVal) : null
+                })
+            });
+            e.target.reset();
+            loadItems();
+        });
+
+        async function toggleItem(id) {
+            await fetch(`${API_URL}/items/${id}`, { method: "PUT" });
+            loadItems();
+        }
+
+        async function deleteItem(id) {
+            await fetch(`${API_URL}/items/${id}`, { method: "DELETE" });
+            loadItems();
+        }
+
+        // --- TODOS ---
+        async function loadTodos() {
+            const res = await fetch(`${API_URL}/todos`);
+            const data = await res.json();
+            const list = document.getElementById("todos-list");
+            list.innerHTML = "";
+
+            data.todos.forEach(todo => {
+                const li = document.createElement("li");
+                li.innerHTML = `
+                    <div>
+                        <span class="${todo.is_done ? 'done' : ''}"><strong>${todo.task}</strong></span>
+                        <div class="meta">${todo.room_name || "Allgemein"}</div>
+                    </div>
+                    <div class="actions">
+                        <button class="secondary" onclick="toggleTodo(${todo.id})">
+                            ${todo.is_done ? "↩ Offen" : "✓ Erledigt"}
+                        </button>
+                        <button class="danger" onclick="deleteTodo(${todo.id})">✕</button>
+                    </div>
+                `;
+                list.appendChild(li);
+            });
+        }
+
+        document.getElementById("todo-form").addEventListener("submit", async (e) => {
+            e.preventDefault();
+            const task = document.getElementById("todo-task").value;
+            const roomVal = document.getElementById("todo-room").value;
+
+            await fetch(`${API_URL}/todos`, {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({
+                    task,
+                    is_done: 0,
+                    room_id: roomVal ? parseInt(roomVal) : null
+                })
+            });
+            e.target.reset();
+            loadTodos();
+        });
+
+        async function toggleTodo(id) {
+            await fetch(`${API_URL}/todos/${id}`, { method: "PUT" });
+            loadTodos();
+        }
+
+        async function deleteTodo(id) {
+            await fetch(`${API_URL}/todos/${id}`, { method: "DELETE" });
+            loadTodos();
+        }
+
+        // Initial laden
+        loadRooms();
+        loadItems();
+        loadTodos();
+    </script>
+</body>
+</html>
