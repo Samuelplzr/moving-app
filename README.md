@@ -12,4 +12,7 @@ Eine Python-Anwendung zur Organisation eines Umzugs. Mit dem Projekt lassen sich
 -Datenbank: SQL
 -API: FastAPI
 
+#UI-Stack 
+-HTML, CSS, JavaScript
+
 
