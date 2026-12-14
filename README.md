@@ -15,4 +15,12 @@ Eine Python-Anwendung zur Organisation eines Umzugs. Mit dem Projekt lassen sich
 #UI-Stack 
 -HTML, CSS, JavaScript
 
+#Lokal starten 
+1. Repo klonen und virtuelle Umgebung erstellen (venv)
+2. Dependencies imstallieren 
+--> pip intsall -r requirements.txt
+3. backend starten 
+--> fastapi dev src/api.py
+4. index.html im Browser öffnen 
+
 
