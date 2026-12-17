@@ -1,26 +1,13 @@
-# moving-app
-Eine Python-Anwendung zur Organisation eines Umzugs. Mit dem Projekt lassen sich Räume, benötigte Gegenstände inklusive Einkaufsliste sowie anfallende Aufgaben (To-dos) verwalten.
+# Moving App
 
+🇬🇧 Python app to organize a move (rooms, items/shopping list, to-dos) with **SQLite** and **FastAPI**.  
+🇩🇪 Kompakte Python-App für die Umzugsplanung (Räume, Einkaufsliste, To-dos) mit **SQLite** and **FastAPI**.
 
-#Features 
--Raumverwaltung
--Inventar/Shopping-Liste
--To-do Liste 
+## Run / Starten
+```bash
+git clone [https://github.com/Samuelplzr/moving-app.git](https://github.com/Samuelplzr/moving-app.git)
+cd moving-app
+python -m venv venv && .\venv\Scripts\Activate.ps1
+pip install "fastapi[standard]"
 
-#Stack
--Sprache: Python
--Datenbank: SQL
--API: FastAPI
-
-#UI-Stack 
--HTML, CSS, JavaScript
-
-#Lokal starten 
-1. Repo klonen und virtuelle Umgebung erstellen (venv)
-2. Dependencies imstallieren 
---> pip intsall -r requirements.txt
-3. backend starten 
---> fastapi dev src/api.py
-4. index.html im Browser öffnen 
-
-
+fastapi dev src/
